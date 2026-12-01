@@ -300,7 +300,7 @@
       c.classList.toggle('is-hidden',!ok); if(ok)n++;
     });
     none.hidden=n>0;
-    var SV={"SNS":["/video.html#tiktok","TikTok運用のサービスを見る →"],"マーケティング":["/marketing.html","マーケティング支援のサービスを見る →"],"映像制作":["/video.html","映像制作のサービスを見る →"]};var sa=document.getElementById('col-svc-a'),sp2=document.getElementById('col-svc');
+    var SV={"SNS":["/marketing.html#tiktok","TikTok運用のサービスを見る →"],"マーケティング":["/marketing.html","マーケティング支援のサービスを見る →"],"映像制作":["/video.html","映像制作のサービスを見る →"]};var sa=document.getElementById('col-svc-a'),sp2=document.getElementById('col-svc');
     if(tag&&SV[tag]&&n>0){sa.href=SV[tag][0];sa.textContent=SV[tag][1];sp2.hidden=false;}else{sp2.hidden=true;}
     document.getElementById('col-start').hidden=!!(tag||words.length);
     count.textContent=(tag||words.length)?n+'本の記事':'';
