@@ -1367,3 +1367,8 @@ a.trust-item{color:inherit;text-decoration:none;transition:opacity .2s}
 a.trust-item:hover{opacity:.75}
 a.trust-item .trust-label::after{content:" →";opacity:.6}
 .vworks__partners{font-family:var(--font-serif-jp);font-size:15px;line-height:2;color:var(--text)}
+
+/* ===== ヒーロー直下の相談ボタン（2026-12-13） ===== */
+.hero-contact{margin-top:18px;max-width:440px}
+.hero-contact .btn{display:block;width:100%;box-sizing:border-box}
+.page-hero__cta{margin-top:28px}
