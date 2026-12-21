@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>お店診断｜近所のお店と比べて、あなたの店がどう見えているか分かります</title>
+<meta name="description" content="店のURLを入れるだけで、Googleマップの実際の数字で近所の同じ業種のお店と比べ、今日からできることと、専門のところに頼んだ方がいいかの正直な判定が分かります。無料・登録なし。">
+<style>
+:root{--bg:#fafaf7;--surface:#fff;--text:#23281f;--dim:#6b7263;--border:#e3e1d6;--accent:#17705a;--accent-soft:#e3f0ea;--on-accent:#fff;--warn:#b97a1d;--warn-soft:#faf0dc}
+@media(prefers-color-scheme:dark){:root{--bg:#171a16;--surface:#21251f;--text:#eef0e6;--dim:#a3a897;--border:#3a3e33;--accent:#3fae8d;--accent-soft:#22382f;--on-accent:#06231b;--warn:#e0aa4e;--warn-soft:#3a2f1a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans",system-ui,sans-serif;line-height:1.6}
+main{max-width:42rem;margin:0 auto;padding:1.25rem 1rem 2.5rem}
+h1{font-size:1.5rem;line-height:1.35;margin:.75rem 0 0}
+h1 .sub{display:block;font-size:1rem;color:var(--dim);margin-top:.25rem}
+h2{font-size:1.125rem;margin:0}
+h3{font-size:.875rem;margin:1.25rem 0 .5rem}
+.badge{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:.25rem .75rem;font-size:.75rem;font-weight:700}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:1rem;padding:1rem}
+.pills{display:flex;flex-wrap:wrap;gap:.5rem;margin:0}
+.pills span{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:.25rem .75rem;font-size:.875rem;font-weight:700}
+ol.plain{margin:.5rem 0 0;padding-left:1.25rem;font-size:.875rem}
+.dim{color:var(--dim)} .small{font-size:.875rem} .xs{font-size:.75rem}
+section.step{margin-top:2.5rem}
+.stepnum{display:inline-flex;width:1.75rem;height:1.75rem;align-items:center;justify-content:center;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:.875rem;margin-right:.5rem;vertical-align:middle}
+input[type=text]{width:100%;border:1px solid var(--border);border-radius:.75rem;background:var(--surface);color:var(--text);padding:.75rem 1rem;font-size:1rem}
+button{font:inherit;cursor:pointer}
+.btn-main{width:100%;border:0;border-radius:1rem;background:var(--accent);color:var(--on-accent);padding:1rem;font-size:1.125rem;font-weight:700;margin-top:1.25rem}
+.btn-main:disabled{opacity:.6}
+.btn-sub{width:100%;border:1px solid var(--border);border-radius:1rem;background:var(--surface);color:var(--text);padding:1rem;font-size:1rem;font-weight:700;margin-top:1.5rem}
+.linkbtn{background:none;border:0;color:var(--accent);font-weight:700;text-decoration:underline;padding:0;margin-top:.75rem;font-size:.875rem}
+.err{color:#c0392b;font-size:.875rem}
+a{color:var(--accent);font-weight:700}
+.shopbanner{background:var(--accent-soft);border-radius:.75rem;padding:.5rem .75rem;font-size:.875rem}
+.warnbanner{background:var(--warn-soft);color:var(--warn);border-radius:.75rem;padding:.75rem 1rem;font-size:.875rem;font-weight:700}
+dl.grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem 1rem;font-size:.875rem;margin:.75rem 0 0}
+dl.grid dt{font-size:.75rem;color:var(--dim)} dl.grid dd{margin:.125rem 0 0}
+.big{font-size:1rem;font-weight:700}
+.star{color:var(--warn)}
+.compare{border-radius:.75rem;padding:.75rem;background:var(--surface);margin-top:.5rem}
+.compare.own{background:var(--accent-soft);outline:1px solid var(--accent)}
+.compare .row1{display:flex;justify-content:space-between;gap:.5rem;align-items:baseline}
+.compare .name{font-size:.875rem;font-weight:700;word-break:break-word}
+.compare.own .name{color:var(--accent)}
+.bar-row{display:flex;align-items:center;gap:.5rem;margin-top:.5rem}
+.bar-row .lab{width:3.5rem;flex-shrink:0;font-size:.75rem;color:var(--dim)}
+.bar-row .val{width:4rem;flex-shrink:0;text-align:right;font-size:.875rem;font-weight:700}
+.bar{height:.75rem;flex:1;overflow:hidden;border-radius:999px;background:var(--border)}
+.bar>div{height:100%;border-radius:999px;background:var(--dim);opacity:.6}
+.compare.own .bar>div{background:var(--accent);opacity:1}
+.review{background:var(--surface);border:1px solid var(--border);border-radius:.75rem;padding:.75rem 1rem;margin-top:.5rem}
+.review p{margin:.25rem 0}
+.concern{display:block;width:100%;text-align:left;border:1px solid var(--border);border-radius:.75rem;background:var(--surface);color:var(--text);padding:.75rem 1rem;margin-top:.5rem}
+.concern[aria-checked=true]{background:var(--accent-soft);outline:2px solid var(--accent)}
+.concern .lab{display:block;font-size:1rem;font-weight:700}
+.concern .hint{display:block;font-size:.75rem;color:var(--dim)}
+ol.tips{list-style:none;margin:.5rem 0 0;padding:0}
+ol.tips li{display:flex;gap:.75rem;background:var(--surface);border:1px solid var(--border);border-radius:.75rem;padding:.75rem 1rem;margin-top:.5rem;font-size:.875rem}
+ol.tips .n{font-weight:700;color:var(--accent)}
+.verdict{border-radius:1rem;padding:1.25rem;margin-top:1.5rem;background:var(--accent-soft)}
+.verdict.pro{background:var(--warn-soft)}
+.verdict h3{font-size:1.25rem;margin:.25rem 0 0;line-height:1.4}
+.cta{display:flex;min-height:3rem;align-items:center;justify-content:center;border-radius:1rem;background:var(--accent);color:var(--on-accent);padding:.75rem 1rem;font-weight:700;text-decoration:none;margin-top:.75rem}
+#support{margin-top:3rem}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+<span class="badge">Googleマップの実際の数字で診断します</span>
+<h1>お店診断<span class="sub">近所のお店と比べて、あなたの店がどう見えているか分かります</span></h1>
+
+<section aria-label="ステップ1 URLを入れる" style="margin-top:1.5rem">
+<div class="card">
+<p class="pills"><span>無料</span><span>登録なし</span><span>1分くらいで分かる</span></p>
+<p style="font-weight:700;margin:.75rem 0 0">店のURLを入れるだけで、この3つが分かります。</p>
+<ol class="plain">
+<li>近所の同じ業種のお店と比べて、口コミや写真がどうか（Googleマップの実際の数字です）</li>
+<li>今日からできること</li>
+<li>専門のところに頼んだ方がいいか、正直な判定</li>
+</ol>
+<p class="small dim">判定が「頼まなくていい」だった場合は、専門のところを紹介しません。連絡先の入力も要りません。</p>
+<p class="small dim">この診断は任意で運営していて、毎月の上限に達するとその月は使えなくなります。<a href="#support">運営と支援について</a></p>
+</div>
+<h2 style="margin-top:1.5rem"><span class="stepnum">1</span>店のURLを入れてください</h2>
+<p class="small dim">Googleマップの店のページや、店のホームページのURLで大丈夫です。</p>
+<form id="diagnose-form">
+<input id="shop-url" type="text" inputmode="url" autocomplete="off" placeholder="https://…（https://なしでも大丈夫です）" aria-label="店のURL">
+<p id="url-error" class="err hidden" role="alert"></p>
+<div id="name-field" class="hidden" style="margin-top:.75rem">
+<label for="shop-name" class="small" style="font-weight:700">店名で調べる</label>
+<input id="shop-name" type="text" placeholder="例：焼き鳥 ○○ 大阪市中央区" style="margin-top:.5rem">
+<p class="xs dim">店名に市区町村を足すと、同じ名前の別の店と間違えにくくなります。もう一度「診断する」を押してください。</p>
+</div>
+<button type="button" id="show-name" class="linkbtn">URLでうまくいかないときは、店名でも調べられます</button>
+<p class="small dim">リンク先のお店をGoogleマップで特定して、評価・口コミ・写真などの実際の数字と、近所の同じ業種のお店を比べます。業種を選ぶ必要はありません。</p>
+<button type="submit" id="diagnose-btn" class="btn-main">診断する</button>
+</form>
+</section>
+
+<section id="result" class="step hidden" aria-label="ステップ2 診断結果"></section>
+<section id="concern-step" class="step hidden" aria-label="ステップ3 困っていることを選ぶ"></section>
+<section id="analysis" class="step hidden" aria-label="ステップ4 分析と判定"></section>
+
+<section id="support" class="card" aria-label="この診断の運営と支援について">
+<h2 style="font-size:1rem">この診断は、任意で運営しています</h2>
+<p class="small">お店のデータを取得するのには費用がかかるため、毎月の上限を決めて運営しています。上限に達した月は、翌月になるまで診断を使えなくなります。止まっていたら、その月は上限に達したということです。</p>
+<p class="small">役に立ったら、運営へのご支援をいただけると続けやすくなります。ご支援は任意です。支援しなくても、診断はそのまま使えます。</p>
+<a class="cta" href="https://square.link/u/xcPkXxxG" target="_blank" rel="noreferrer">運営を支援する</a>
+</section>
+</main>
+
+<script>
+"use strict";
+// atreyu.jp / www.atreyu.jp からの利用だけに制限済みのキー（公開前提）。
+const PLACES_API_KEY = "AIzaSyCPat4KvEJJlli147uIp-UWZGAanzPRaBA";
+const CONCERNS = [
+  {key:"new",label:"新しいお客さんが来ない",hint:"知ってもらえていない気がする"},
+  {key:"repeat",label:"来た人が戻ってこない",hint:"一度きりで終わってしまう"},
+  {key:"reviews",label:"口コミが増えない",hint:"近所の店に件数で負けている"},
+  {key:"price",label:"値段で負けている気がする",hint:"安い店に流れてしまう"},
+  {key:"other",label:"その他",hint:"下の一言に書いてください"}
+];
+const PRICE_LABELS={PRICE_LEVEL_FREE:"無料",PRICE_LEVEL_INEXPENSIVE:"¥（安め）",PRICE_LEVEL_MODERATE:"¥¥（ふつう）",PRICE_LEVEL_EXPENSIVE:"¥¥¥（高め）",PRICE_LEVEL_VERY_EXPENSIVE:"¥¥¥¥（かなり高め）"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let state={snap:null,concern:null,analysis:null};
+
+function industryFromPrimaryType(t){
+  t=(t||"").toLowerCase(); if(!t)return"other";
+  if(/nail|eyelash/.test(t))return"nail";
+  if(/hair_salon|barber|beauty_salon/.test(t))return"salon";
+  if(/cafe|coffee|tea_house/.test(t))return"cafe";
+  if(/physiotherap|spa|massage|chiropractor/.test(t))return"seitai";
+  if(/dentist|doctor|hospital|clinic|medical|veterinary/.test(t))return"clinic";
+  if(/hotel|lodging|motel|hostel|resort|bed_and_breakfast|campground/.test(t))return"hotel";
+  if(/gym|fitness|yoga|pilates|school|university|tutoring|dance|martial/.test(t))return"school";
+  if(/restaurant|bar$|pub|izakaya|bakery|meal_|food|diner|bistro/.test(t))return"izakaya";
+  if(/store|shop|mall|supermarket|market|pharmacy|florist|book/.test(t))return"retail";
+  return"other";
+}
+function deriveArea(address){
+  if(!address)return"";
+  const flat=address.replace(/〒\d{3}-\d{4}/,"").replace(/\s+/g,"");
+  if(/条/.test(flat)){const m=flat.match(/(?:北海道|東京都|京都府|大阪府|.+?県)?(.+?)市(.+?)区/);if(m)return m[1]+"・"+m[2]+"区";}
+  const head=flat.replace(/[0-9０-９].*$/,"");
+  const pm=head.match(/^(北海道|東京都|京都府|大阪府|.+?県)/); if(!pm)return"";
+  const pref=pm[1].replace(/(都|府|県)$/,"");
+  const rest=head.slice(pm[1].length);
+  const tm=rest.match(/.*[市区町村](.+)$/);
+  const town=tm?tm[1]:rest; if(!town)return"";
+  return pref+"・"+town;
+}
+function hoursToday(week){
+  if(!week.length)return"";
+  const idx=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].indexOf(new Intl.DateTimeFormat("en-US",{weekday:"short",timeZone:"Asia/Tokyo"}).format(new Date()));
+  return (week[idx<0?0:idx]||"").replace(/^[^:：]+[:：]\s*/,"");
+}
+function distanceLabel(m){if(m<=0)return"";if(m<1000)return"約"+Math.round(m/10)*10+"m";return"約"+(m/1000).toFixed(1)+"km";}
+function photosLabel(n){return n>=10?"10枚以上":n+"枚";}
+function stars(r){return r==null?'<span class="small dim">評価なし</span>':'<span class="star">★</span><strong>'+r.toFixed(1)+"</strong>";}
+
+// --- URLから店を特定する ---
+function normalizeUrlInput(raw){const s=raw.trim();if(!s)return s;if(/^https?:\/\//i.test(s))return s;if(/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(s))return"https://"+s;return s;}
+function splitNameAndAddress(q){
+  const cleaned=q.replace(/\s+/g," ").trim(); if(!cleaned)return null;
+  if(/^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$/.test(cleaned))return null;
+  if(!/〒|都|道|府|県|市|区|町|村|丁目|番地/.test(cleaned))return{name:cleaned,address:""};
+  const tokens=cleaned.split(" "); if(tokens.length<2)return{name:cleaned,address:""};
+  return{name:tokens[tokens.length-1],address:tokens.slice(0,-1).join(" ")};
+}
+function parseMapsTarget(urlStr){
+  let u; try{u=new URL(urlStr);}catch{return null;}
+  const m=u.pathname.match(/\/maps\/place\/([^/@]+)/);
+  if(m){const name=decodeURIComponent(m[1].replace(/\+/g," ")).trim();if(name)return{name,address:""};}
+  const q=u.searchParams.get("q")||u.searchParams.get("query");
+  if(q)return splitNameAndAddress(q);
+  return null;
+}
+function parseCoords(urlStr){
+  const at=urlStr.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/); if(at)return{lat:+at[1],lng:+at[2]};
+  const bang=urlStr.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/); if(bang)return{lat:+bang[1],lng:+bang[2]};
+  try{const q=new URL(urlStr).searchParams.get("q")||"";const m=q.match(/^(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)$/);if(m)return{lat:+m[1],lng:+m[2]};}catch{}
+  return null;
+}
+function resolveInput(urlRaw,nameRaw){
+  if(nameRaw.trim())return{name:nameRaw.trim(),address:"",lat:null,lng:null};
+  const url=normalizeUrlInput(urlRaw);
+  const target=parseMapsTarget(url);
+  if(target){const c=parseCoords(url);return{...target,lat:c?c.lat:null,lng:c?c.lng:null};}
+  // 短縮リンクやホームページURLはブラウザから中身を読めないため店名入力へ案内する
+  return null;
+}
+
+// --- Places API ---
+class PlacesError extends Error{constructor(status,msg){super(msg);this.status=status;}}
+async function placesCall(path,body,mask){
+  const res=await fetch("https://places.googleapis.com/v1/"+path,{method:"POST",headers:{"Content-Type":"application/json","X-Goog-Api-Key":PLACES_API_KEY,"X-Goog-FieldMask":mask},body:JSON.stringify(body)});
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok)throw new PlacesError(res.status,(data.error&&(data.error.status||data.error.message))||("HTTP "+res.status));
+  return data;
+}
+const OWN_MASK="places.id,places.displayName,places.formattedAddress,places.location,places.rating,places.userRatingCount,places.primaryType,places.primaryTypeDisplayName,places.types,places.businessStatus,places.priceLevel,places.regularOpeningHours,places.photos,places.reviews,places.googleMapsUri,places.websiteUri,places.nationalPhoneNumber";
+const RIVAL_MASK="places.id,places.displayName,places.formattedAddress,places.location,places.rating,places.userRatingCount,places.primaryType,places.primaryTypeDisplayName,places.types,places.businessStatus,places.priceLevel,places.regularOpeningHours,places.photos,places.googleMapsUri,places.websiteUri,places.nationalPhoneNumber";
+function haversineM(a,b){const rad=d=>d*Math.PI/180;const dLat=rad(b.latitude-a.latitude),dLng=rad(b.longitude-a.longitude);const h=Math.sin(dLat/2)**2+Math.cos(rad(a.latitude))*Math.cos(rad(b.latitude))*Math.sin(dLng/2)**2;return Math.round(6371000*2*Math.asin(Math.sqrt(h)));}
+function toPlace(p,ownLoc){
+  const loc=p.location&&p.location.latitude!=null?p.location:null;
+  return{placeId:p.id||"",name:(p.displayName||{}).text||"",address:p.formattedAddress||"",primaryType:p.primaryType||"",category:(p.primaryTypeDisplayName||{}).text||"",rating:typeof p.rating==="number"?p.rating:null,reviews:p.userRatingCount||0,photos:Math.min(10,(p.photos||[]).length),priceLabel:PRICE_LABELS[p.priceLevel]||"",hoursWeek:((p.regularOpeningHours||{}).weekdayDescriptions)||[],hasHours:(((p.regularOpeningHours||{}).weekdayDescriptions)||[]).length>0,hasWebsite:!!p.websiteUri,hasPhone:!!p.nationalPhoneNumber,mapsUri:p.googleMapsUri||"",businessStatus:p.businessStatus||"",distanceM:ownLoc&&loc?haversineM(ownLoc,loc):0,location:loc};
+}
+function normalizeName(s){return s.toLowerCase().replace(/[\s　・･\-ー‐‑‒–—―_()（）\[\]「」『』!！?？.,。、:：;；/／|｜'’"]/g,"");}
+function matchScore(p,shopName,address,lat,lng){
+  const name=normalizeName((p.displayName||{}).text||""),want=normalizeName(shopName);let score=0;
+  if(want&&name===want)score+=100;
+  else if(want&&(name.includes(want)||want.includes(name)))score+=60;
+  else if(want){const chars=new Set(want.split(""));let hit=0;for(const c of chars)if(name.includes(c))hit++;score+=Math.round(hit/Math.max(1,chars.size)*30);}
+  if(address&&p.formattedAddress)for(const token of address.replace(/〒\d{3}-\d{4}/,"").split(/\s+/))if(token.length>=2&&p.formattedAddress.includes(token))score+=15;
+  if(lat!=null&&lng!=null&&p.location){const d=haversineM({latitude:lat,longitude:lng},p.location);if(d<=500)score+=30;else if(d<=2000)score+=10;else if(d>10000)score-=30;}
+  if(p.businessStatus==="OPERATIONAL")score+=5;
+  if((p.userRatingCount||0)>0)score+=5;
+  return score;
+}
+const GENERIC_TYPES=new Set(["establishment","point_of_interest","food","premise","geocode"]);
+function rivalPlan(own){
+  const name=(own.displayName||{}).text||"",primary=own.primaryType||"",category=(own.primaryTypeDisplayName||{}).text||"";
+  if(/担々麺|担担麺|ラーメン|らーめん|拉麺|つけ麺|麺屋/.test(name)&&(primary==="restaurant"||primary==="japanese_restaurant"||primary==="ramen_restaurant"))
+    return{mode:"primary",types:["ramen_restaurant"],basis:"ラーメン店"};
+  if(!primary||GENERIC_TYPES.has(primary))return null;
+  if(primary==="restaurant")return{mode:"included",types:["restaurant"],basis:"飲食店"};
+  if(primary==="store")return{mode:"included",types:["store"],basis:"近所のお店"};
+  return{mode:"primary",types:[primary],basis:category||"同じ業種"};
+}
+async function fetchRivals(ownRaw){
+  const plan=rivalPlan(ownRaw),ownLoc=ownRaw.location||null;
+  if(!plan||!ownLoc)return{rivals:[],basis:""};
+  const search=async(mode,types,radius)=>{
+    const body={maxResultCount:20,languageCode:"ja",regionCode:"JP",rankPreference:"DISTANCE",locationRestriction:{circle:{center:ownLoc,radius}}};
+    if(mode==="primary")body.includedPrimaryTypes=types;else body.includedTypes=types;
+    const data=await placesCall("places:searchNearby",body,RIVAL_MASK);
+    return(data.places||[]).filter(p=>p.id&&p.id!==ownRaw.id&&(p.businessStatus==="OPERATIONAL"||!p.businessStatus)&&typeof p.rating==="number"&&(p.userRatingCount||0)>=10&&!/求人|事務所|本社|倉庫|営業所/.test((p.displayName||{}).text||""))
+      .map(p=>toPlace(p,ownLoc)).sort((a,b)=>a.distanceM-b.distanceM);
+  };
+  let rivals=await search(plan.mode,plan.types,1500),basis=plan.basis;
+  if(rivals.length<3){
+    if(plan.types[0]==="ramen_restaurant"){const wider=await search("included",["restaurant"],1500);if(wider.length>rivals.length){rivals=wider;basis="飲食店";}}
+    if(rivals.length<3){const wider=await search(plan.mode,plan.types,5000);if(wider.length>rivals.length)rivals=wider;}
+  }
+  rivals=rivals.slice(0,4);
+  return{rivals,basis:rivals.length?basis:""};
+}
+async function diagnose(resolved){
+  const query=[resolved.name,resolved.address].filter(Boolean).join(" ");
+  const body={textQuery:query,languageCode:"ja",regionCode:"JP",pageSize:5};
+  if(resolved.lat!=null&&resolved.lng!=null)body.locationBias={circle:{center:{latitude:resolved.lat,longitude:resolved.lng},radius:2000}};
+  const data=await placesCall("places:searchText",body,OWN_MASK);
+  const candidates=(data.places||[]).filter(p=>p.id&&(p.displayName||{}).text);
+  if(!candidates.length)throw new Error("Googleマップでこのお店が見つかりませんでした。店名に市区町村を足して、もう一度お試しください。");
+  const scored=candidates.map(p=>({p,score:matchScore(p,resolved.name,resolved.address,resolved.lat,resolved.lng)})).sort((a,b)=>b.score-a.score);
+  if(!scored[0]||(scored[0].score<40&&candidates.length>1))
+    throw new Error("Googleマップでこのお店を特定できませんでした。店名に市区町村を足して、もう一度お試しください。");
+  const ownRaw=scored[0].p;
+  const{rivals,basis}=await fetchRivals(ownRaw);
+  return{own:toPlace(ownRaw,ownRaw.location||null),rivals,rivalBasis:basis,
+    reviews:(ownRaw.reviews||[]).slice(0,5).map(r=>({rating:r.rating||0,relativeTime:r.relativePublishTimeDescription||"",publishTime:r.publishTime||"",text:((r.text||{}).text||"").slice(0,400),author:(r.authorAttribution||{}).displayName||""})),
+    fetchedAt:new Date().toISOString()};
+}
+
+// --- 判定 ---
+function metrics(snap){
+  const avgReviews=snap.rivals.length?Math.round(snap.rivals.reduce((a,r)=>a+r.reviews,0)/snap.rivals.length):0;
+  const ratings=snap.rivals.map(r=>r.rating).filter(r=>r!=null);
+  const avgRating=ratings.length?Math.round(ratings.reduce((a,r)=>a+r,0)/ratings.length*10)/10:null;
+  const rankReviews=1+snap.rivals.filter(r=>r.reviews>snap.own.reviews).length;
+  const maxDistanceM=snap.rivals.reduce((m,r)=>Math.max(m,r.distanceM),0);
+  return{avgReviews,avgRating,rankReviews,maxDistanceM};
+}
+function latestReviewMonthsAgo(snap){
+  const times=snap.reviews.map(r=>Date.parse(r.publishTime)).filter(Number.isFinite);
+  if(!times.length)return null;
+  return Math.floor((Date.now()-Math.max(...times))/(30.44*24*60*60*1000));
+}
+function profileMissing(own){const m=[];if(!own.hasHours)m.push("営業時間");if(!own.hasWebsite)m.push("ホームページやSNSのリンク");if(!own.hasPhone)m.push("電話番号");return m;}
+function judge(snap){
+  const{avgReviews,avgRating}=metrics(snap),own=snap.own,weak=[];
+  if(own.rating!=null&&avgRating!=null&&own.rating<avgRating-0.3&&own.rating<4.0)weak.push("rating");
+  if(own.photos<=2)weak.push("photos");
+  if(profileMissing(own).length>=2)weak.push("profile");
+  const latest=latestReviewMonthsAgo(snap);
+  if(own.reviews===0)weak.push("noReviews");
+  else if(latest!=null&&latest>=12)weak.push("staleReviews");
+  if(snap.rivals.length>=2&&avgReviews>=30&&own.reviews<avgReviews/2)return{verdict:"pro",reason:"reviews",weak};
+  if(weak.length>=2)return{verdict:"pro",reason:weak[0],weak};
+  if(weak.length===1)return{verdict:"self",reason:weak[0],weak};
+  return{verdict:"self",reason:"healthy",weak};
+}
+
+// --- 分析文 ---
+const CONCERN_READING={
+new:"新しいお客さんが来ない一番の理由は、店の良し悪しより前に「見つけてもらえていない・選ぶ材料が足りない」ことがほとんどです。マップで探す人は、行く前に写真と口コミで「ここなら大丈夫そう」と確かめてから店を決めます。その材料が近所の店より少ないと、腕が良くても候補から外れてしまいます。",
+repeat:"一度来た人が戻らないとき、理由は「嫌いになった」より「忘れた」が大半です。マップの情報が古いまま・新しい口コミが付いていないと、思い出してもらうきっかけが消えてしまいます。戻ってきてもらうには、探されたときに「あ、この店だ」とすぐ分かる状態を保つことが効きます。",
+reviews:"口コミは、お願いする仕組みがないと自然には増えません。満足した人ほど何も書かずに帰ります。件数が近所の店に離されると、初めての人は「選ばれている店」の方に流れます。逆に言えば、件数が並ぶだけで第一候補に入れるようになります。",
+price:"値段で負けて見えるとき、実際の価格差よりも「何が含まれているか・どんな店か」が伝わっていないことが多いです。写真と説明が薄いと、探す人は値段だけで比べるしかなくなり、安い方に流れます。中身が見える店は、値段が高くても選ばれます。",
+other:"困りごとの形は店ごとに違いますが、初めての人が店を選ぶときの見方は共通しています。マップで探す人は、行く前に写真と口コミで「ここなら大丈夫そう」と確かめてから決めます。その材料が近所の店より少ないと、困りごとの原因が別のところにあっても、選ぶ手前で候補から外れてしまいます。まず「見つけてもらえて、安心して選べる状態」になっているかを見るのが近道です。"};
+const CONCERN_TIPS={
+new:["店の外観・店内・スタッフの写真を10枚追加する（探す人が最初に見るのは写真です）","営業時間や休みの日など、基本情報が今の内容と合っているか見直す"],
+repeat:["もらった口コミには全部、短くでいいので返信する（見た人が「大事にされそう」と感じます）","季節の商品・メニュー・空き状況など、変わったことがあれば写真を1枚差し替える"],
+reviews:["お帰りのときに渡せる、口コミページのQRコードつきの小さなカードを用意する","口コミのお願いは「書いてください」ではなく、スタッフの一言で頼む形に決める"],
+price:["一番人気のものに「何が含まれているか・値段の目安」を写真つきで書く","安さで比べられないよう、他にはない強みを1つだけ目立つ場所に出す"],
+other:["店の外観・店内・スタッフの写真を10枚追加する（探す人が最初に見るのは写真です）","もらった口コミには全部、短くでいいので返信する（見た人が「大事にされそう」と感じます）"]};
+const PRICE_TIP1={izakaya:"一番人気のメニューに「何が含まれているか」を写真つきで書く",cafe:"一番人気のメニューやドリンクに「何が入っているか・どう違うか」を写真つきで書く",salon:"一番人気のメニュー（カット＋カラーなど）に「料金に何が含まれているか・仕上がり」を写真つきで書く",nail:"人気のデザインやコースに「料金に何が含まれているか」を写真つきで書く",seitai:"一番多いコースに「何をするか・料金の目安」を写真つきで分かりやすく書く",clinic:"よくある相談・治療ごとに「何をするか・費用の目安」を分かりやすく書く",retail:"看板商品に「何が入っているか・どう違うか」を写真つきで書く",school:"一番人気のコースに「何が身につくか・料金に何が含まれているか」を写真つきで書く",hotel:"一番人気のプランに「何が含まれているか（食事・特典など）」を写真つきで書く",other:"一番人気のものに「何が含まれているか・値段の目安」を写真つきで書く"};
+function tipsFor(concern,industry,weak){
+  const base=concern==="price"?[PRICE_TIP1[industry],CONCERN_TIPS.price[1]]:[...CONCERN_TIPS[concern]];
+  const weakTip={photos:"まず店の外観と店内の写真を足す（今は写真が少なく、どんな店か伝わりにくい状態です）",profile:"営業時間・電話番号・ホームページやSNSのリンクを、Googleマップの店情報にそろえて入れる",staleReviews:"最近来てくれた常連さんに、口コミを1件お願いしてみる（新しい口コミが付くと「今もやっている店」に見えます）",noReviews:"まず口コミを1件もらうところから始める（常連さんに声をかけるのが一番早いです）",rating:"評価の低い口コミに目を通して、同じ指摘が繰り返されていないか確かめる"};
+  for(const w of weak){const tip=weakTip[w];if(tip&&!base.includes(tip))base.push(tip);if(base.length>=3)break;}
+  return base.slice(0,3);
+}
+// 口コミ本文の読み：本文に実際に現れた言葉だけを拾う
+function reviewThemes(reviews){
+  const goodWords=["美味しい","おいしい","丁寧","親切","雰囲気","きれい","綺麗","清潔","早い","安い","コスパ","満足","おすすめ","リピート","また来","居心地","接客","上手","安心"];
+  const watchWords=["待ち時間","待たされ","混んで","高い","狭い","汚い","不親切","対応が悪","残念","遅い","うるさい","駐車場"];
+  const texts=reviews.filter(r=>r.text.trim().length>=10);
+  const pick=words=>words.filter(w=>texts.some(r=>r.text.includes(w)));
+  return{good:pick(goodWords).slice(0,3),watch:pick(watchWords).slice(0,2)};
+}
+function analyze(snap,concern,note){
+  const own=snap.own,{avgReviews,avgRating,rankReviews,maxDistanceM}=metrics(snap);
+  const{verdict,reason,weak}=judge(snap);
+  const missing=profileMissing(own),latest=latestReviewMonthsAgo(snap);
+  const peerLabel=snap.rivalBasis?"近所の"+snap.rivalBasis:"近所のお店";
+  const ratingText=own.rating!=null?"評価は★"+own.rating.toFixed(1):"評価はまだ付いていません";
+  let dataLine;
+  if(snap.rivals.length){
+    dataLine=peerLabel+snap.rivals.length+"店（"+distanceLabel(maxDistanceM)+"以内）と比べると、口コミは平均"+avgReviews+"件に対してあなたの店は"+own.reviews+"件で、"+(snap.rivals.length+1)+"店中"+rankReviews+"位です。"+ratingText+(avgRating!=null?"（近所の平均は★"+avgRating.toFixed(1)+"）":"")+"、写真は"+photosLabel(own.photos)+"確認できます。";
+  }else{
+    dataLine="近所に比べられる同じ業種のお店が見つからなかったので、あなたの店の数字だけから読みます。口コミは"+own.reviews+"件、"+ratingText+"、写真は"+photosLabel(own.photos)+"確認できます。";
+  }
+  let reading=concern==="other"
+    ?(note?"書いてくれた「"+note+"」ですね。その困りごとを、数字の並びから読んでみます。":"困りごとを、数字の並びから読んでみます。")+" "+dataLine+" "+CONCERN_READING.other
+    :dataLine+" "+CONCERN_READING[concern];
+  if(missing.length)reading+=" 店の情報では、"+missing.join("・")+"が入っていません。探している人は、営業時間が分からない・連絡先が見当たらないだけで候補から外してしまいます。ここは今日直せる部分です。";
+  else reading+=" 営業時間・電話番号・ホームページやSNSのリンクはそろっていて、探している人が迷わない状態になっています。";
+  if(own.photos<=2)reading+=" 写真は"+own.photos+"枚しか確認できず、どんな店かが伝わりにくい状態です。写真の少ない店は、評価が良くても「中身が分からない店」として後回しにされがちです。";
+  else if(own.photos>=10)reading+=" 写真は10枚以上あって、店の感じが伝わる材料はそろっています。";
+  if(own.reviews===0)reading+=" 口コミはまだ0件です。初めての人は口コミのない店を選びにくいので、まず1件もらうところが最初の山場です。";
+  else if(latest!=null&&latest>=12)reading+=" 直近の口コミは約"+Math.floor(latest/12)+"年以上前で、新しい口コミが付いていません。探している人には「今もやっているのかな」と見えてしまう状態です。";
+  else if(latest!=null)reading+=" 直近の口コミは"+(latest<=2?"ここ2か月以内":"約"+latest+"か月前")+"に付いていて、「今もやっている店」として伝わっています。";
+  const themes=reviewThemes(snap.reviews);
+  if(themes.good.length)reading+=" 口コミの本文を読むと、「"+themes.good.join("」「")+"」といった声が目立ちます。";
+  if(themes.watch.length)reading+=" 一方で、「"+themes.watch.join("」「")+"」に触れる指摘もあります。初めての人はこのあたりも見て決めるので、心当たりがあれば先に直しておくと効きます。";
+  if(note&&concern!=="other")reading+=" 書いてくれた「"+note+"」についても、この数字の並びがそのまま当てはまります。";
+
+  let verdictTitle,verdictBody;
+  if(verdict==="self"&&weak.length===1){
+    verdictTitle="今のところ、専門のところに頼まなくて大丈夫です";
+    const fix=reason==="rating"?"評価が★"+own.rating.toFixed(1)+"と、近所の平均（★"+avgRating.toFixed(1)+"）より低めなところだけです。評価の低い口コミに同じ指摘が繰り返されていないか確かめて、そこを直せば十分です"
+      :reason==="photos"?"写真が"+own.photos+"枚と少なめなところだけです。店の外観・店内・スタッフの写真を10枚ほど足せば、探している人に「どんな店か」が伝わるようになります"
+      :reason==="profile"?missing.join("・")+"が店情報に入っていないところだけです。そこをそろえれば、探している人が迷わず選べるようになります"
+      :reason==="noReviews"?"口コミがまだ0件なところだけです。常連さんに声をかけて最初の数件をもらえれば、選ばれる材料がそろってきます"
+      :"新しい口コミが付いていないところだけです。最近来てくれた人に口コミをお願いする声かけを1つ決めれば、「今もやっている店」に見えるようになります";
+    verdictBody="口コミの数も評価も、近所のお店と比べて大きく離れてはいません。弱い材料は、"+fix+"。ここだけ直せば大丈夫で、今のやり方で十分戦えています。数字が大きく下がってきたら、そのとき頼むか考えれば間に合います。";
+  }else if(verdict==="self"){
+    verdictTitle="今のところ、専門のところに頼まなくて大丈夫です";
+    verdictBody=ratingText+"、口コミは"+own.reviews+"件"+(snap.rivals.length?"で、近所の"+(snap.rivalBasis||"お店")+snap.rivals.length+"店と比べても"+(snap.rivals.length+1)+"店中"+rankReviews+"位":"")+"です。写真も店の情報もそろっていて、今のやり方で十分戦えています。まずは上の「今日からできること」を続ければ大丈夫です。数字が大きく下がってきたら、そのとき頼むか考えれば間に合います。";
+  }else if(reason==="reviews"){
+    verdictTitle="ここは、専門のところに頼んだ方がいい段階です";
+    verdictBody="口コミの数が近所の平均（"+avgReviews+"件）の半分以下（"+own.reviews+"件）で、このままだと差は広がる一方です。口コミを増やす仕組みづくりは、毎日の営業の片手間では回しきれない段階に来ています。自分で頑張るより、地図まわりの集客を専門にするところに任せた方が、結果的に早く・安く済みます。";
+  }else if(reason==="rating"){
+    verdictTitle="ここは、専門のところに頼んだ方がいい段階です";
+    verdictBody="評価が★"+own.rating.toFixed(1)+"と近所の平均（★"+avgRating.toFixed(1)+"）より低く、ほかにも弱い材料が重なっています。評価は探している人が最初に見る数字で、ここが低いと中身を見てもらう前に候補から外れてしまいます。口コミの指摘を読み解いて直す作業は、専門の目が入った方が早く形になります。";
+  }else if(reason==="photos"){
+    verdictTitle="ここは、専門のところに頼んだ方がいい段階です";
+    verdictBody="写真が"+own.photos+"枚しか確認できず、探している人に「どんな店か」が伝わっていません。ほかにも弱い材料が重なっていて、選ばれる手前で落ちてしまっている状態です。問題が腕ではなく見せ方にあるので、そこは専門の目が入った方が早く直ります。";
+  }else if(reason==="profile"){
+    verdictTitle="ここは、専門のところに頼んだ方がいい段階です";
+    verdictBody=missing.join("・")+"が店情報に入っておらず、ほかにも弱い材料が重なっています。基本情報が欠けている店は、探している人に「ちゃんとやっているのかな」と思われて、選ぶ手前で離れてしまいます。まとめて整える作業は、専門のところに頼んだ方が早い段階です。";
+  }else{
+    verdictTitle="ここは、専門のところに頼んだ方がいい段階です";
+    verdictBody=(own.reviews===0?"口コミがまだ0件で":"新しい口コミが長く付いておらず")+"、ほかにも弱い材料が重なっています。初めての人は口コミで「選ばれている店か」を判断するので、ここが止まっていると候補に入れません。口コミが付く仕組みづくりは、専門のところに頼んだ方が早い段階です。";
+  }
+  return{reading,tips:tipsFor(concern,industryFromPrimaryType(own.primaryType),weak),verdict,verdictTitle,verdictBody};
+}
+
+// --- 表示 ---
+function compareRow(p,maxReviews,own){
+  const info=[p.category,distanceLabel(p.distanceM),p.hasHours?"営業時間あり":"営業時間なし",p.hasWebsite?"リンクあり":"リンクなし"].filter(Boolean).join("・");
+  const bar=(v,max)=>'<div class="bar"><div style="width:'+Math.max(4,Math.round(v/Math.max(1,max)*100))+'%"></div></div>';
+  return '<div class="compare'+(own?" own":"")+'"><div class="row1"><span class="name">'+(own?"あなたの店：":"")+esc(p.name)+'</span><span>'+stars(p.rating)+'</span></div>'
+    +'<div class="bar-row"><span class="lab">口コミ</span>'+bar(p.reviews,maxReviews)+'<span class="val">'+p.reviews+'件</span></div>'
+    +'<div class="bar-row"><span class="lab">写真</span>'+bar(p.photos,10)+'<span class="val">'+photosLabel(p.photos)+'</span></div>'
+    +'<p class="xs dim" style="margin:.25rem 0 0 4rem">'+esc(info)+"</p></div>";
+}
+function renderResult(snap){
+  const own=snap.own,{avgReviews,avgRating,rankReviews}=metrics(snap);
+  const area=deriveArea(own.address);
+  const d=new Date(snap.fetchedAt);
+  const maxReviews=Math.max(own.reviews,...snap.rivals.map(r=>r.reviews));
+  let html='<h2><span class="stepnum">2</span>あなたの店は、こう見えています</h2>'
+    +'<p class="small dim">'+(snap.rivals.length?(area?area+"の":"")+"近所の"+(snap.rivalBasis||"同じ業種のお店")+snap.rivals.length+"店と並べました。":"近所に比べられる同じ業種のお店が見つからなかったので、あなたの店の数字だけを表示しています。")+"</p>"
+    +'<p class="shopbanner"><strong>「'+esc(own.name)+'」</strong>'+(own.category?"（"+esc(own.category)+"）":"")+"として分析しています"
+    +(own.address?'<span class="xs dim" style="display:block">'+esc(own.address)+"</span>":"")
+    +'<span class="xs dim" style="display:block">データ：Google（'+(d.getMonth()+1)+"月"+d.getDate()+"日時点）"
+    +(own.mapsUri?' <a href="'+esc(own.mapsUri)+'" target="_blank" rel="noreferrer">Googleマップで見る</a>':"")+"</span></p>";
+  if(own.businessStatus==="CLOSED_TEMPORARILY")html+='<p class="warnbanner">Googleマップでは「一時休業中」として登録されています。営業している場合は、まずこの表示を直すのが先です。</p>';
+  if(own.businessStatus==="CLOSED_PERMANENTLY")html+='<p class="warnbanner">Googleマップでは「閉業」として登録されています。営業している場合は、まずこの表示を直すのが先です。</p>';
+  html+='<div class="card" style="margin-top:1rem"><p class="big" style="margin:0">'+esc(own.name)+'</p><dl class="grid">'
+    +"<div><dt>評価</dt><dd class=\"big\">"+stars(own.rating)+"</dd>"+(avgRating!=null?'<dd class="xs dim">近所の平均は★'+avgRating.toFixed(1)+"</dd>":"")+"</div>"
+    +'<div><dt>口コミの数</dt><dd class="big">'+own.reviews+"件</dd>"+(snap.rivals.length?'<dd class="xs dim">近所の平均'+avgReviews+"件・"+(snap.rivals.length+1)+"店中"+rankReviews+"位</dd>":"")+"</div>"
+    +(own.priceLabel?"<div><dt>価格帯（Googleの目安）</dt><dd>"+esc(own.priceLabel)+"</dd></div>":"")
+    +"<div><dt>今日の営業時間</dt><dd>"+esc(hoursToday(own.hoursWeek)||"登録なし")+"</dd></div>"
+    +'<div><dt>写真（確認できる分）</dt><dd class="big">'+photosLabel(own.photos)+"</dd></div>"
+    +"<div><dt>業種（Googleの登録）</dt><dd>"+esc(own.category||"—")+"</dd></div></dl>"
+    +'<p class="xs dim">店情報の登録：営業時間 '+(own.hasHours?"あり":"なし")+"／電話番号 "+(own.hasPhone?"あり":"なし")+"／ホームページやSNSのリンク "+(own.hasWebsite?"あり":"なし")+"</p>";
+  if(own.hoursWeek.length)html+='<details><summary class="xs" style="font-weight:700;color:var(--accent)">1週間の営業時間を見る</summary><ul class="xs dim">'+own.hoursWeek.map(l=>"<li>"+esc(l)+"</li>").join("")+"</ul></details>";
+  html+="</div>";
+  if(snap.rivals.length){
+    html+="<h3>近所の"+esc(snap.rivalBasis||"同じ業種")+"と比べる</h3>"+compareRow(own,maxReviews,true)
+      +snap.rivals.map(r=>compareRow(r,maxReviews,false)).join("")
+      +'<p class="xs dim">写真はGoogleで確認できる分（最大10枚まで）の数です。</p>';
+  }
+  const shown=snap.reviews.slice(0,3);
+  if(shown.length){
+    html+="<h3>直近の口コミ（Google）</h3>"+shown.map(r=>'<div class="review"><p class="xs dim"><span class="star">★</span><strong style="color:var(--text)">'+r.rating+"</strong>"+(r.relativeTime?"・"+esc(r.relativeTime):"")+(r.author?"・"+esc(r.author):"")+"</p>"+(r.text?'<p class="small">'+esc(r.text)+"</p>":"")+"</div>").join("");
+  }
+  $("result").innerHTML=html;
+  $("result").classList.remove("hidden");
+}
+function renderConcern(){
+  $("concern-step").innerHTML='<h2><span class="stepnum">3</span>いちばん困っていることは？</h2>'
+    +'<p class="small dim">1つ選ぶと、数字と口コミの本文を合わせて詳しく分析します。連絡先の入力は要りません。</p>'
+    +'<div role="radiogroup" aria-label="困っていること">'
+    +CONCERNS.map(c=>'<button type="button" class="concern" role="radio" aria-checked="false" data-key="'+c.key+'"><span class="lab">'+c.label+'</span><span class="hint">'+c.hint+"</span></button>").join("")
+    +"</div>"
+    +'<label for="note" id="note-label" class="small" style="display:block;font-weight:700;margin-top:1rem">一言あれば（なくても大丈夫です）</label>'
+    +'<input id="note" type="text" placeholder="例：口コミのお願い方が分からない" style="margin-top:.5rem">'
+    +'<p id="concern-error" class="err hidden" role="alert"></p>'
+    +'<button type="button" id="analyze-btn" class="btn-main">詳細を分析する</button>';
+  $("concern-step").classList.remove("hidden");
+  $("concern-step").querySelectorAll(".concern").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      state.concern=btn.dataset.key;
+      $("concern-step").querySelectorAll(".concern").forEach(b=>b.setAttribute("aria-checked",String(b===btn)));
+      $("note-label").textContent=state.concern==="other"?"困っていることを一言で書いてください":"一言あれば（なくても大丈夫です）";
+    });
+  });
+  $("analyze-btn").addEventListener("click",()=>{
+    const err=$("concern-error"),note=$("note").value.trim();
+    if(!state.concern){err.textContent="困っていることを1つ選んでください。";err.classList.remove("hidden");return;}
+    if(state.concern==="other"&&!note){err.textContent="「その他」を選んだ場合は、下の一言に困っていることを書いてください。";err.classList.remove("hidden");return;}
+    err.classList.add("hidden");
+    state.analysis=analyze(state.snap,state.concern,note);
+    renderAnalysis();
+    $("analysis").scrollIntoView({behavior:"smooth"});
+  });
+}
+function renderAnalysis(){
+  const a=state.analysis,snap=state.snap;
+  $("analysis").innerHTML='<h2><span class="stepnum">4</span>詳しく分析すると、こう見えます</h2>'
+    +'<div class="card" style="margin-top:.75rem"><p style="margin:0">'+esc(a.reading)+"</p></div>"
+    +"<h3>今日からできること</h3>"
+    +'<ol class="tips">'+a.tips.map((t,i)=>'<li><span class="n">'+(i+1)+"</span><span>"+esc(t)+"</span></li>").join("")+"</ol>"
+    +'<div class="verdict'+(a.verdict==="pro"?" pro":"")+'"><p class="xs dim" style="font-weight:700;margin:0">最後の判定</p><h3>'+esc(a.verdictTitle)+'</h3><p class="small">'+esc(a.verdictBody)+"</p>"
+    +(a.verdict==="pro"?'<p class="small">地図まわりの集客（MEO）は、Atreyu（アトレイユ）が専門にしています。頼むかどうかは、話を聞いてから決めて大丈夫です。</p><a class="cta" href="https://atreyu.jp/" target="_blank" rel="noreferrer">Atreyuのホームページを見る</a>':"")
+    +"</div>"
+    +'<button type="button" id="copy-btn" class="btn-sub">結果をコピーする</button>'
+    +'<button type="button" id="restart-btn" class="btn-sub" style="margin-top:.75rem;padding:.75rem;font-size:.875rem">最初からやり直す</button>';
+  $("analysis").classList.remove("hidden");
+  $("copy-btn").addEventListener("click",async()=>{
+    const d=new Date(snap.fetchedAt);
+    const text=["お店診断","店名："+snap.own.name,"判定："+a.verdictTitle,"今日からできること：",
+      ...a.tips.slice(0,2).map((t,i)=>(i+1)+". "+t),
+      "※Googleマップのデータ（"+(d.getMonth()+1)+"月"+d.getDate()+"日時点）をもとに診断しています。"].join("\n");
+    try{await navigator.clipboard.writeText(text);$("copy-btn").textContent="コピーしました";}
+    catch{const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");$("copy-btn").textContent="コピーしました";}catch{}document.body.removeChild(ta);}
+  });
+  $("restart-btn").addEventListener("click",()=>{
+    state={snap:null,concern:null,analysis:null};
+    $("shop-url").value="";$("shop-name").value="";
+    $("name-field").classList.add("hidden");$("show-name").classList.remove("hidden");
+    ["result","concern-step","analysis"].forEach(id=>{$(id).classList.add("hidden");$(id).innerHTML="";});
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+}
+
+$("show-name").addEventListener("click",()=>{$("name-field").classList.remove("hidden");$("show-name").classList.add("hidden");});
+$("diagnose-form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const url=$("shop-url").value,name=$("shop-name").value,err=$("url-error"),btn=$("diagnose-btn");
+  if(!url.trim()&&!name.trim()){err.textContent="店のURLを入れてください。";err.classList.remove("hidden");return;}
+  const resolved=resolveInput(url,name);
+  if(!resolved){
+    err.textContent="このリンクからはお店を特定できませんでした。下の欄に店名（市区町村も足すと確実です）を入れると、店名から分析できます。";
+    err.classList.remove("hidden");
+    $("name-field").classList.remove("hidden");$("show-name").classList.add("hidden");
+    return;
+  }
+  err.classList.add("hidden");
+  btn.disabled=true;btn.textContent="Googleマップで調べています…";
+  try{
+    state.snap=await diagnose(resolved);
+    state.concern=null;state.analysis=null;
+    $("analysis").classList.add("hidden");$("analysis").innerHTML="";
+    renderResult(state.snap);
+    renderConcern();
+    $("result").scrollIntoView({behavior:"smooth"});
+  }catch(ex){
+    const msg=ex instanceof PlacesError&&(ex.status===429||ex.message==="RESOURCE_EXHAUSTED")
+      ?"上限に達したため、今は診断できません。任意で運営しているため、上限に達した月は翌月まで止まります。"
+      :(ex&&ex.message)||"うまくいきませんでした。もう一度お試しください。";
+    err.textContent=msg;err.classList.remove("hidden");
+    if(msg.includes("特定できませんでした")||msg.includes("見つかりませんでした")){
+      $("name-field").classList.remove("hidden");$("show-name").classList.add("hidden");
+    }
+  }finally{
+    btn.disabled=false;btn.textContent="診断する";
+  }
+});
+</script>
+</body>
+</html>
