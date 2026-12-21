@@ -16,6 +16,7 @@
     else if (/^tel:/.test(href)) type = 'tel';
     else if (/line\.me|lin\.ee/.test(href)) type = 'line';
     else if (/lp-[a-z-]+\.html/.test(href)) type = 'lp';
+    else if (/tools\/shop-diagnosis/.test(href)) type = 'diagnosis';
     if (!type) return;
     window.gtag('event', 'cta_click', {
       cta_type: type,
