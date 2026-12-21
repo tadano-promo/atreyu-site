@@ -261,7 +261,9 @@ async function diagnose(resolved){
   if(!candidates.length)throw new Error("Googleマップでこのお店が見つかりませんでした。店名に市区町村を足して、もう一度お試しください。");
   const scored=candidates.map(p=>({p,score:matchScore(p,resolved.name,resolved.address,resolved.lat,resolved.lng)})).sort((a,b)=>b.score-a.score);
   const top=scored[0],second=scored[1];
-  const confident=top&&(top.score>=85||(top.score>=60&&(!second||top.score-second.score>=25)));
+  const topName=normalizeName((top.p.displayName||{}).text||""),wantName=normalizeName(resolved.name);
+  const nameClose=topName===wantName||topName.startsWith(wantName)||(wantName.startsWith(topName)&&topName.length>=wantName.length*0.7);
+  const confident=top&&nameClose&&(top.score>=85||(top.score>=60&&(!second||top.score-second.score>=25)));
   if(!confident)return{candidates:scored.slice(0,5).map(x=>toPlace(x.p,null))};
   return await buildSnap(top.p);
 }
