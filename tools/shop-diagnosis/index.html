@@ -90,7 +90,7 @@ ol.tips .n{font-weight:700;color:var(--accent)}
 <div id="name-field" class="hidden" style="margin-top:.75rem">
 <label for="shop-name" class="small" style="font-weight:700">店名で調べる</label>
 <input id="shop-name" type="text" placeholder="例：焼き鳥 ○○ 大阪市中央区" style="margin-top:.5rem">
-<p class="xs dim">店名に市区町村を足すと、同じ名前の別の店と間違えにくくなります。もう一度「診断する」を押してください。</p>
+<p class="xs dim">店名に市区町村を足すと、同じ名前の別の店と間違えにくくなります。</p>
 </div>
 <button type="button" id="show-name" class="linkbtn">URLでうまくいかないときは、店名でも調べられます</button>
 <p class="small dim">リンク先のお店をGoogleマップで特定して、評価・口コミ・写真などの実際の数字と、近所の同じ業種のお店を比べます。業種を選ぶ必要はありません。</p>
@@ -98,6 +98,7 @@ ol.tips .n{font-weight:700;color:var(--accent)}
 </form>
 </section>
 
+<section id="candidates" class="step hidden" aria-label="お店の候補"></section>
 <section id="result" class="step hidden" aria-label="ステップ2 診断結果"></section>
 <section id="concern-step" class="step hidden" aria-label="ステップ3 困っていることを選ぶ"></section>
 <section id="analysis" class="step hidden" aria-label="ステップ4 分析と判定"></section>
@@ -215,7 +216,11 @@ function matchScore(p,shopName,address,lat,lng){
   else if(want){const chars=new Set(want.split(""));let hit=0;for(const c of chars)if(name.includes(c))hit++;score+=Math.round(hit/Math.max(1,chars.size)*30);}
   if(address&&p.formattedAddress)for(const token of address.replace(/〒\d{3}-\d{4}/,"").split(/\s+/))if(token.length>=2&&p.formattedAddress.includes(token))score+=15;
   if(lat!=null&&lng!=null&&p.location){const d=haversineM({latitude:lat,longitude:lng},p.location);if(d<=500)score+=30;else if(d<=2000)score+=10;else if(d>10000)score-=30;}
+  const tokens=shopName.split(/[\s　]+/).map(normalizeName).filter(t=>t.length>=2);
+  for(const t of tokens){if(name.includes(t))score+=25;else if(p.formattedAddress&&normalizeName(p.formattedAddress).includes(t))score+=10;}
   if(p.businessStatus==="OPERATIONAL")score+=5;
+  if(p.businessStatus==="CLOSED_PERMANENTLY")score-=60;
+  if(p.businessStatus==="CLOSED_TEMPORARILY")score-=20;
   if((p.userRatingCount||0)>0)score+=5;
   return score;
 }
@@ -249,19 +254,45 @@ async function fetchRivals(ownRaw){
 }
 async function diagnose(resolved){
   const query=[resolved.name,resolved.address].filter(Boolean).join(" ");
-  const body={textQuery:query,languageCode:"ja",regionCode:"JP",pageSize:5};
+  const body={textQuery:query,languageCode:"ja",regionCode:"JP",pageSize:10};
   if(resolved.lat!=null&&resolved.lng!=null)body.locationBias={circle:{center:{latitude:resolved.lat,longitude:resolved.lng},radius:2000}};
   const data=await placesCall("places:searchText",body,OWN_MASK);
   const candidates=(data.places||[]).filter(p=>p.id&&(p.displayName||{}).text);
   if(!candidates.length)throw new Error("Googleマップでこのお店が見つかりませんでした。店名に市区町村を足して、もう一度お試しください。");
   const scored=candidates.map(p=>({p,score:matchScore(p,resolved.name,resolved.address,resolved.lat,resolved.lng)})).sort((a,b)=>b.score-a.score);
-  if(!scored[0]||(scored[0].score<40&&candidates.length>1))
-    throw new Error("Googleマップでこのお店を特定できませんでした。店名に市区町村を足して、もう一度お試しください。");
-  const ownRaw=scored[0].p;
+  const top=scored[0],second=scored[1];
+  const confident=top&&(top.score>=85||(top.score>=60&&(!second||top.score-second.score>=25)));
+  if(!confident)return{candidates:scored.slice(0,5).map(x=>toPlace(x.p,null))};
+  return await buildSnap(top.p);
+}
+async function buildSnap(ownRaw){
   const{rivals,basis}=await fetchRivals(ownRaw);
   return{own:toPlace(ownRaw,ownRaw.location||null),rivals,rivalBasis:basis,
     reviews:(ownRaw.reviews||[]).slice(0,5).map(r=>({rating:r.rating||0,relativeTime:r.relativePublishTimeDescription||"",publishTime:r.publishTime||"",text:((r.text||{}).text||"").slice(0,400),author:(r.authorAttribution||{}).displayName||""})),
     fetchedAt:new Date().toISOString()};
+}
+async function diagnoseById(placeId){
+  const mask=OWN_MASK.split(",").map(f=>f.replace(/^places\./,"")).join(",");
+  const res=await fetch("https://places.googleapis.com/v1/places/"+encodeURIComponent(placeId)+"?languageCode=ja&regionCode=JP",{headers:{"X-Goog-Api-Key":PLACES_API_KEY,"X-Goog-FieldMask":mask}});
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok)throw new PlacesError(res.status,(data.error&&(data.error.status||data.error.message))||("HTTP "+res.status));
+  return await buildSnap(data);
+}
+function renderCandidates(list){
+  $("candidates").innerHTML='<h2><span class="stepnum">2</span>どのお店ですか？</h2><p class="small dim">候補が複数見つかりました。あなたのお店を選んでください。</p>'
+    +list.map(c=>'<button type="button" class="concern cand" data-id="'+esc(c.placeId)+'"><span class="lab">'+esc(c.name)+(c.category?"（"+esc(c.category)+"）":"")+'</span><span class="hint">'+esc(c.address||"")+(c.businessStatus==="CLOSED_PERMANENTLY"?"／閉業と登録":"")+'</span></button>').join("");
+  $("candidates").classList.remove("hidden");
+  $("candidates").querySelectorAll(".cand").forEach(btn=>btn.addEventListener("click",async()=>{
+    btn.disabled=true;btn.querySelector(".lab").textContent="調べています…";
+    try{
+      state.snap=await diagnoseById(btn.dataset.id);
+      state.concern=null;state.analysis=null;
+      $("candidates").classList.add("hidden");$("candidates").innerHTML="";
+      $("analysis").classList.add("hidden");$("analysis").innerHTML="";
+      renderResult(state.snap);renderConcern();
+      $("result").scrollIntoView({behavior:"smooth"});
+    }catch(ex){btn.disabled=false;alert("うまくいきませんでした。もう一度お試しください。");}
+  }));
 }
 
 // --- 判定 ---
@@ -493,11 +524,13 @@ $("diagnose-form").addEventListener("submit",async e=>{
     return;
   }
   err.classList.add("hidden");
+  ["candidates","result","concern-step","analysis"].forEach(id=>{$(id).classList.add("hidden");$(id).innerHTML="";});
   btn.disabled=true;btn.textContent="Googleマップで調べています…";
   try{
-    state.snap=await diagnose(resolved);
+    const out=await diagnose(resolved);
+    if(out.candidates){renderCandidates(out.candidates);$("candidates").scrollIntoView({behavior:"smooth"});return;}
+    state.snap=out;
     state.concern=null;state.analysis=null;
-    $("analysis").classList.add("hidden");$("analysis").innerHTML="";
     renderResult(state.snap);
     renderConcern();
     $("result").scrollIntoView({behavior:"smooth"});
