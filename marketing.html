@@ -157,6 +157,24 @@
 .site-faq__item[open] summary::after{content:"−"}
 .site-faq__item p{padding:0 0 20px;font-size:14px;line-height:2;color:var(--text-mid)}
 </style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoObject",
+  "name": "Atreyuのマーケティング支援 説明動画",
+  "description": "Googleマップ・検索・AI検索・SNSの4つの入口をまとめて設計し、最後はご自身で回せるようになるまで伴走する、Atreyuのマーケティング支援を58秒で説明します。",
+  "thumbnailUrl": "https://atreyu.jp/video/atreyu-marketing-film.jpg",
+  "uploadDate": "2026-12-22T19:00:00+09:00",
+  "duration": "PT58S",
+  "contentUrl": "https://atreyu.jp/video/atreyu-marketing-film.mp4",
+  "publisher": {
+    "@type": "Organization",
+    "@id": "https://atreyu.jp/#organization",
+    "name": "Atreyu",
+    "alternateName": "アトレイユ"
+  }
+}
+</script>
 </head>
 <body>
 
@@ -197,6 +215,25 @@
     <p class="page-hero__cta"><a href="contact.html" class="btn btn--primary" data-cta-area="hero-contact">30分の無料相談を申し込む</a></p>
     <p class="page-hero__diag" style="margin-top:14px;font-size:13px;line-height:1.9">お店の方は、<a href="/tools/shop-diagnosis/" style="color:inherit;border-bottom:1px solid currentColor">近所のお店と比べるGoogleマップの無料診断</a>から。<span class="nw">登録なし・1分ほど。</span></p>
   </section>
+
+  <!-- ===== サービス説明動画（2026-12-22 差し替え） ===== -->
+  <section class="section" id="film" style="padding-bottom:0;scroll-margin-top:110px">
+    <p class="section-eyebrow" style="text-align:center">サービス説明動画</p>
+    <div style="position:relative;max-width:960px;margin:16px auto 0;aspect-ratio:16/9;border-radius:4px;overflow:hidden;background:#141028;box-shadow:0 8px 30px rgba(45,26,8,0.12)">
+      <video id="mk-film" controls playsinline preload="none" poster="/video/atreyu-marketing-film.jpg" width="1920" height="1080" style="width:100%;height:100%;display:block" aria-label="Atreyuのマーケティング支援を58秒で説明する動画。Googleマップ・検索・AI検索・SNSの4つの入口からお店に人が集まり、最後はご自身で回せるようになるまでを、3Dの街で描いています。">
+        <source src="/video/atreyu-marketing-film.mp4" type="video/mp4">
+      </video>
+      <button type="button" id="mk-film-play" aria-label="説明動画を再生する" style="position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:clamp(52px,8vw,76px);aspect-ratio:1;padding:0;border-radius:50%;border:0;background:#234ea2;cursor:pointer;box-shadow:0 6px 24px rgba(20,12,24,.4)"><span style="display:block;width:0;height:0;margin:0 auto;position:relative;left:3px;border-left:18px solid #fff;border-top:11px solid transparent;border-bottom:11px solid transparent"></span></button>
+    </div>
+    <p style="text-align:center;font-size:13px;line-height:1.9;color:var(--text-light);margin-top:14px"><span class="nw">58秒でわかる、Atreyuのマーケティング支援。</span><span class="nw">音を消したままでもご覧いただけます。</span></p>
+  </section>
+  <script>
+  (function(){var v=document.getElementById('mk-film'),b=document.getElementById('mk-film-play'),d={};v.controls=false;
+    function ev(n){if(!d[n]&&typeof window.gtag==='function'){d[n]=1;window.gtag('event',n,{video_title:'マーケティング説明動画'})}}
+    b.addEventListener('click',function(){v.controls=true;v.play()});
+    v.addEventListener('play',function(){v.controls=true;b.style.display='none';ev('film_start')});
+    v.addEventListener('ended',function(){ev('film_complete')});})();
+  </script>
 
   <!-- ===== Atreyuに依頼する理由 ===== -->
   <section class="section section--merits">
@@ -519,20 +556,6 @@
           </div>
           <p class="price-row__note">※内容・期間により変動。詳細はご相談ください。</p>
         </div>
-      </div>
-    </div>
-
-    <div class="reveal" style="margin-top:48px;text-align:center">
-      <p class="section-eyebrow" style="text-align:center">サービス説明動画</p>
-      <div style="margin-top:16px;aspect-ratio:16/9;border-radius:4px;overflow:hidden;box-shadow:0 8px 30px rgba(45,26,8,0.12)">
-        <iframe
-          src="https://www.youtube.com/embed/KmKBuCNscmU"
-          title="Atreyu サービス説明動画"
-          style="width:100%;height:100%;border:0;display:block"
-          loading="lazy"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          referrerpolicy="strict-origin-when-cross-origin"
-          allowfullscreen></iframe>
       </div>
     </div>
 
