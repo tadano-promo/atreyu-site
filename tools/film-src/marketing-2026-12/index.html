@@ -1,0 +1,20 @@
+<!doctype html><html lang="ja"><meta charset="utf-8">
+<link rel="stylesheet" href="node_modules/@fontsource/shippori-mincho/japanese-600.css">
+<link rel="stylesheet" href="node_modules/@fontsource/shippori-mincho/latin-600.css">
+<link rel="stylesheet" href="node_modules/@fontsource/playfair-display/latin-600.css">
+<link rel="stylesheet" href="node_modules/@fontsource/zen-kaku-gothic-new/japanese-700.css">
+<link rel="stylesheet" href="node_modules/@fontsource/zen-kaku-gothic-new/latin-700.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1920px;height:1080px;overflow:hidden;background:#000;font-family:"Shippori Mincho";font-weight:600;color:#fdf8f0}
+canvas#c,#ov{position:absolute;inset:0;width:1920px;height:1080px}
+.t{position:absolute;white-space:nowrap;opacity:0;line-height:1.35}
+.t span.ch{display:inline-block;will-change:transform}
+.sans{font-family:"Zen Kaku Gothic New";font-weight:700}
+.en{font-family:"Playfair Display"}
+#scrim{position:absolute;inset:0;opacity:0}
+</style>
+<canvas id="c" width="1920" height="1080"></canvas>
+<div id="scrim"></div><div id="ov"></div>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module" src="film.js"></script></html>
