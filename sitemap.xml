@@ -169,6 +169,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://atreyu.jp/news/film-showdown-2027-01.html</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://atreyu.jp/news/video-renewal-2026-12.html</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
